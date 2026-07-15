@@ -1,15 +1,19 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
 from app.models.invoice import Invoice
+from app.models.expense import Expense
+
 from app.schemas.invoice_schema import (
     CreateInvoice,
     UpdateInvoice,
 )
 
+from app.schemas.dashboard_schema import DashboardResponse
+
 
 def create_invoice(db: Session, invoice: CreateInvoice):
-
     existing = db.query(Invoice).filter(
         Invoice.invoice_number == invoice.invoice_number
     ).first()
@@ -61,7 +65,7 @@ def get_invoice_by_id(db: Session, invoice_id: int):
 def update_invoice(
     db: Session,
     invoice_id: int,
-    invoice_data: UpdateInvoice
+    invoice_data: UpdateInvoice,
 ):
     invoice = db.query(Invoice).filter(
         Invoice.id == invoice_id
@@ -97,3 +101,36 @@ def delete_invoice(db: Session, invoice_id: int):
     db.commit()
 
     return {"message": "Invoice deleted successfully"}
+
+
+def get_dashboard_summary(db: Session):
+    total_revenue = db.query(
+        func.sum(Invoice.amount)
+    ).scalar() or 0
+
+    total_expenses = db.query(
+        func.sum(Expense.amount)
+    ).scalar() or 0
+
+    total_profit = total_revenue - total_expenses
+
+    total_invoices = db.query(Invoice).count()
+
+    paid_invoices = db.query(Invoice).filter(
+        Invoice.status == "Paid"
+    ).count()
+
+    pending_invoices = db.query(Invoice).filter(
+        Invoice.status == "Pending"
+    ).count()
+
+    return DashboardResponse(
+        total_revenue=float(total_revenue),
+        total_expenses=float(total_expenses),
+        total_profit=float(total_profit),
+        total_invoices=total_invoices,
+        paid_invoices=paid_invoices,
+        pending_invoices=pending_invoices,
+        monthly_revenue=float(total_revenue),
+        monthly_expenses=float(total_expenses),
+    )
