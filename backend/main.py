@@ -1,1 +1,33 @@
-print("Hello Sakshi!")
+from fastapi import FastAPI
+
+from app.database.database import Base, engine
+from app.database import base
+
+from app.router.auth import router as auth_router
+from app.router.finance import router as finance_router
+from app.router.hr import router as hr_router
+from app.router.support import router as support_router
+from app.router.workflow import router as workflow_router
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="AI Workflow Automation API",
+    version="1.0.0"
+)
+
+app.include_router(auth_router)
+app.include_router(finance_router)
+app.include_router(hr_router)
+app.include_router(support_router)
+app.include_router(workflow_router)
+
+
+@app.get("/")
+def root():
+    return {"message": "Backend Running Successfully 🚀"}
+
+
+@app.get("/profile")
+def profile():
+    return {"message": "Profile API Working"}
