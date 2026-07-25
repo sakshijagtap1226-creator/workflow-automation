@@ -1,0 +1,75 @@
+.finance-ai{
+    width:900px;
+    margin:40px auto;
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+}
+
+.finance-ai h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#1e3a8a;
+}
+
+.chat-box{
+    height:500px;
+    overflow-y:auto;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:15px;
+    background:#f8fafc;
+}
+
+.empty-chat{
+    text-align:center;
+    color:gray;
+    margin-top:200px;
+}
+
+.message{
+    max-width:70%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:10px;
+}
+
+.user-message{
+    margin-left:auto;
+    background:#2563eb;
+    color:white;
+}
+
+.ai-message{
+    margin-right:auto;
+    background:#e2e8f0;
+    color:#222;
+}
+
+.chat-input{
+    display:flex;
+    margin-top:20px;
+    gap:10px;
+}
+
+.chat-input input{
+    flex:1;
+    padding:14px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.chat-input button{
+    width:120px;
+    border:none;
+    background:#2563eb;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.chat-input button:hover{
+    background:#1d4ed8;
+}

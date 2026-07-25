@@ -8,7 +8,7 @@ from app.router.finance import router as finance_router
 from app.router.hr import router as hr_router
 from app.router.support import router as support_router
 from app.router.workflow import router as workflow_router
-
+from app.router import finance
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -17,11 +17,10 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
-app.include_router(finance_router)
 app.include_router(hr_router)
 app.include_router(support_router)
 app.include_router(workflow_router)
-
+app.include_router(finance_router, prefix="/api/finance", tags=["Finance"])
 
 @app.get("/")
 def root():

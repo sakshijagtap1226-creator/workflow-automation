@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import InvoiceForm from "../components/InvoiceForm";
-
+import "../styles/InvoicePage.css";
 const InvoiceForm = ({
   initialData,
   onSave,
@@ -46,155 +45,145 @@ const InvoiceForm = ({
     onSave(formData);
   };
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        maxWidth: "700px",
-        margin: "20px auto",
-        padding: "20px",
-        border: "1px solid #ddd",
-        borderRadius: "8px",
-      }}
-    >
-      <h2>Invoice Form</h2>
+return (
+<form onSubmit={handleSubmit} className="invoice-form">
 
-      <div style={styles.field}>
-        <label>Invoice Number</label>
-        <input
-          type="text"
-          name="invoice_number"
-          value={formData.invoice_number}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<h2>Invoice Form</h2>
 
-      <div style={styles.field}>
-        <label>Customer Name</label>
-        <input
-          type="text"
-          name="customer_name"
-          value={formData.customer_name}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<div className="form-row">
 
-      <div style={styles.field}>
-        <label>Customer Email</label>
-        <input
-          type="email"
-          name="customer_email"
-          value={formData.customer_email}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<div className="form-group">
+<label>Invoice Number</label>
+<input
+type="text"
+name="invoice_number"
+value={formData.invoice_number}
+onChange={handleChange}
+/>
+</div>
 
-      <div style={styles.field}>
-        <label>Amount</label>
-        <input
-          type="number"
-          name="amount"
-          value={formData.amount}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<div className="form-group">
+<label>Customer Name</label>
+<input
+type="text"
+name="customer_name"
+value={formData.customer_name}
+onChange={handleChange}
+/>
+</div>
 
-      <div style={styles.field}>
-        <label>Tax</label>
-        <input
-          type="number"
-          name="tax"
-          value={formData.tax}
-          onChange={handleChange}
-          required
-        />
-      </div>
+</div>
 
-      <div style={styles.field}>
-        <label>Total Amount</label>
-        <input
-          type="number"
-          value={formData.total_amount}
-          readOnly
-        />
-      </div>
+<div className="form-row">
 
-      <div style={styles.field}>
-        <label>Issue Date</label>
-        <input
-          type="date"
-          name="issue_date"
-          value={formData.issue_date}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<div className="form-group">
+<label>Customer Email</label>
+<input
+type="email"
+name="customer_email"
+value={formData.customer_email}
+onChange={handleChange}
+/>
+</div>
 
-      <div style={styles.field}>
-        <label>Due Date</label>
-        <input
-          type="date"
-          name="due_date"
-          value={formData.due_date}
-          onChange={handleChange}
-          required
-        />
-      </div>
+<div className="form-group">
+<label>Amount</label>
+<input
+type="number"
+name="amount"
+value={formData.amount}
+onChange={handleChange}
+/>
+</div>
 
-      <div style={styles.field}>
-        <label>Status</label>
-        <select
-          name="status"
-          value={formData.status}
-          onChange={handleChange}
-        >
-          <option value="Pending">Pending</option>
-          <option value="Paid">Paid</option>
-        </select>
-      </div>
+</div>
 
-      <div style={styles.field}>
-        <label>Description</label>
-        <textarea
-          name="description"
-          rows="4"
-          value={formData.description}
-          onChange={handleChange}
-        />
-      </div>
+<div className="form-row">
 
-      <div
-        style={{
-          display: "flex",
-          gap: "10px",
-          marginTop: "20px",
-        }}
-      >
-        <button type="submit">
-          Save
-        </button>
+<div className="form-group">
+<label>Tax</label>
+<input
+type="number"
+name="tax"
+value={formData.tax}
+onChange={handleChange}
+/>
+</div>
 
-        <button
-          type="button"
-          onClick={onCancel}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
-};
+<div className="form-group">
+<label>Total Amount</label>
+<input
+type="number"
+name="total_amount"
+value={formData.total_amount}
+readOnly
+/>
+</div>
 
-const styles = {
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    marginBottom: "15px",
-  },
+</div>
+
+<div className="form-row">
+
+<div className="form-group">
+<label>Issue Date</label>
+<input
+type="date"
+name="issue_date"
+value={formData.issue_date}
+onChange={handleChange}
+/>
+</div>
+
+<div className="form-group">
+<label>Due Date</label>
+<input
+type="date"
+name="due_date"
+value={formData.due_date}
+onChange={handleChange}
+/>
+</div>
+
+</div>
+
+<div className="form-group">
+<label>Status</label>
+<select
+name="status"
+value={formData.status}
+onChange={handleChange}
+>
+<option value="Pending">Pending</option>
+<option value="Paid">Paid</option>
+</select>
+</div>
+
+<div className="form-group">
+<label>Description</label>
+<textarea
+name="description"
+rows="4"
+value={formData.description}
+onChange={handleChange}
+/>
+</div>
+
+<div className="form-buttons">
+
+<button type="submit">Save</button>
+
+<button
+type="button"
+className="cancel-btn"
+onClick={onCancel}
+>
+Cancel
+</button>
+
+</div>
+
+</form>
+);
 };
 
 export default InvoiceForm;

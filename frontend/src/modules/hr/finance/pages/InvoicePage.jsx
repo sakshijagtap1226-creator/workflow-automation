@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
-
 import InvoiceTable from "../components/InvoiceTable";
 import InvoiceForm from "../components/InvoiceForm";
 import SearchBar from "../components/SearchBar";
 import StatusFilter from "../components/StatusFilter";
-
+import "../styles/InvoicePage.css";
 import {
   getInvoices,
   createInvoice,
@@ -135,8 +134,8 @@ const handleSave = async (invoiceData) => {
   });
 
   return (
-    <div style={{ padding: "30px" }}>
-      <h1>Invoice Management</h1>
+      <div className="container">
+        <h1 className="title">Invoice Management</h1>
 
       {message && (
         <div

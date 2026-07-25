@@ -1,0 +1,158 @@
+body{
+    margin:0;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:linear-gradient(135deg,#fdf2f8,#fef3c7,#ecfccb);
+}
+
+.expense-container{
+    padding:35px;
+}
+
+/* Header */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    color:#7c2d12;
+    font-size:34px;
+    font-weight:bold;
+}
+
+/* Add Button */
+.add-btn{
+    background:linear-gradient(45deg,#16a34a,#059669);
+    color:white;
+    border:none;
+    padding:13px 25px;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    transition:.3s;
+    box-shadow:0 10px 20px rgba(22,163,74,.35);
+}
+
+.add-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* Filters */
+.filters{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.filters input,
+.filters select{
+    padding:12px;
+    border:none;
+    border-radius:30px;
+    width:220px;
+    background:white;
+    box-shadow:0 5px 12px rgba(0,0,0,.08);
+    outline:none;
+}
+
+/* Table Card */
+.table-card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:linear-gradient(90deg,#16a34a,#059669);
+    color:white;
+}
+
+th{
+    padding:18px;
+}
+
+td{
+    padding:16px;
+    text-align:center;
+}
+
+tbody tr:nth-child(even){
+    background:#f8fafc;
+}
+
+tbody tr:hover{
+    background:#dcfce7;
+}
+
+/* Status */
+.status{
+    padding:6px 15px;
+    border-radius:20px;
+    color:white;
+    font-weight:bold;
+}
+
+.paid{
+    background:#16a34a;
+}
+
+.pending{
+    background:#f59e0b;
+}
+
+.cancelled{
+    background:#ef4444;
+}
+
+/* Buttons */
+.edit-btn{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    margin-right:8px;
+}
+
+.edit-btn:hover{
+    background:#1d4ed8;
+}
+
+.delete-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    background:#dc2626;
+}
+
+/* Loading */
+.loading{
+    text-align:center;
+    color:#16a34a;
+    font-size:22px;
+    margin:50px;
+}
+
+/* Empty State */
+.no-data{
+    text-align:center;
+    padding:25px;
+    color:#64748b;
+}

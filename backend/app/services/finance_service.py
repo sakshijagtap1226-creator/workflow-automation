@@ -1,19 +1,21 @@
-from sqlalchemy import func
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 from fastapi import HTTPException
 
 from app.models.invoice import Invoice
 from app.models.expense import Expense
 
-from app.schemas.invoice_schema import (
-    CreateInvoice,
-    UpdateInvoice,
-)
-
+from app.schemas.invoice_schema import CreateInvoice, UpdateInvoice
+from app.schemas.expense_schema import CreateExpense, UpdateExpense
 from app.schemas.dashboard_schema import DashboardResponse
 
 
+# ===========================
+# Invoice CRUD
+# ===========================
+
 def create_invoice(db: Session, invoice: CreateInvoice):
+
     existing = db.query(Invoice).filter(
         Invoice.invoice_number == invoice.invoice_number
     ).first()
@@ -24,18 +26,7 @@ def create_invoice(db: Session, invoice: CreateInvoice):
             detail="Invoice number already exists"
         )
 
-    new_invoice = Invoice(
-        invoice_number=invoice.invoice_number,
-        customer_name=invoice.customer_name,
-        customer_email=invoice.customer_email,
-        amount=invoice.amount,
-        tax=invoice.tax,
-        total_amount=invoice.total_amount,
-        issue_date=invoice.issue_date,
-        due_date=invoice.due_date,
-        status=invoice.status,
-        description=invoice.description,
-    )
+    new_invoice = Invoice(**invoice.model_dump())
 
     db.add(new_invoice)
     db.commit()
@@ -49,6 +40,7 @@ def get_all_invoices(db: Session):
 
 
 def get_invoice_by_id(db: Session, invoice_id: int):
+
     invoice = db.query(Invoice).filter(
         Invoice.id == invoice_id
     ).first()
@@ -67,6 +59,7 @@ def update_invoice(
     invoice_id: int,
     invoice_data: UpdateInvoice,
 ):
+
     invoice = db.query(Invoice).filter(
         Invoice.id == invoice_id
     ).first()
@@ -77,7 +70,9 @@ def update_invoice(
             detail="Invoice not found"
         )
 
-    for key, value in invoice_data.model_dump(exclude_unset=True).items():
+    for key, value in invoice_data.model_dump(
+        exclude_unset=True
+    ).items():
         setattr(invoice, key, value)
 
     db.commit()
@@ -86,7 +81,11 @@ def update_invoice(
     return invoice
 
 
-def delete_invoice(db: Session, invoice_id: int):
+def delete_invoice(
+    db: Session,
+    invoice_id: int,
+):
+
     invoice = db.query(Invoice).filter(
         Invoice.id == invoice_id
     ).first()
@@ -103,9 +102,96 @@ def delete_invoice(db: Session, invoice_id: int):
     return {"message": "Invoice deleted successfully"}
 
 
+# ===========================
+# Expense CRUD
+# ===========================
+
+def create_expense(db: Session, expense: CreateExpense):
+
+    new_expense = Expense(**expense.model_dump())
+
+    db.add(new_expense)
+    db.commit()
+    db.refresh(new_expense)
+
+    return new_expense
+
+
+def get_all_expenses(db: Session):
+    return db.query(Expense).all()
+
+
+def get_expense_by_id(db: Session, expense_id: int):
+
+    expense = db.query(Expense).filter(
+        Expense.id == expense_id
+    ).first()
+
+    if not expense:
+        raise HTTPException(
+            status_code=404,
+            detail="Expense not found"
+        )
+
+    return expense
+
+
+def update_expense(
+    db: Session,
+    expense_id: int,
+    expense_data: UpdateExpense,
+):
+
+    expense = db.query(Expense).filter(
+        Expense.id == expense_id
+    ).first()
+
+    if not expense:
+        raise HTTPException(
+            status_code=404,
+            detail="Expense not found"
+        )
+
+    for key, value in expense_data.model_dump(
+        exclude_unset=True
+    ).items():
+        setattr(expense, key, value)
+
+    db.commit()
+    db.refresh(expense)
+
+    return expense
+
+
+def delete_expense(
+    db: Session,
+    expense_id: int,
+):
+
+    expense = db.query(Expense).filter(
+        Expense.id == expense_id
+    ).first()
+
+    if not expense:
+        raise HTTPException(
+            status_code=404,
+            detail="Expense not found"
+        )
+
+    db.delete(expense)
+    db.commit()
+
+    return {"message": "Expense deleted successfully"}
+
+
+# ===========================
+# Dashboard
+# ===========================
+
 def get_dashboard_summary(db: Session):
+
     total_revenue = db.query(
-        func.sum(Invoice.amount)
+        func.sum(Invoice.total_amount)
     ).scalar() or 0
 
     total_expenses = db.query(
@@ -124,6 +210,8 @@ def get_dashboard_summary(db: Session):
         Invoice.status == "Pending"
     ).count()
 
+    expense_count = db.query(Expense).count()
+
     return DashboardResponse(
         total_revenue=float(total_revenue),
         total_expenses=float(total_expenses),
@@ -131,6 +219,7 @@ def get_dashboard_summary(db: Session):
         total_invoices=total_invoices,
         paid_invoices=paid_invoices,
         pending_invoices=pending_invoices,
+        expense_count=expense_count,
         monthly_revenue=float(total_revenue),
         monthly_expenses=float(total_expenses),
     )
