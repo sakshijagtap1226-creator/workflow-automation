@@ -1,18 +1,32 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.exc import SQLAlchemyError
 from fastapi import HTTPException
 
 from app.models.invoice import Invoice
 from app.models.expense import Expense
 
-from app.schemas.invoice_schema import CreateInvoice, UpdateInvoice
-from app.schemas.expense_schema import CreateExpense, UpdateExpense
+from app.schemas.invoice_schema import (
+    CreateInvoice,
+    UpdateInvoice,
+)
+
+from app.schemas.expense_schema import (
+    CreateExpense,
+    UpdateExpense,
+)
+
 from app.schemas.dashboard_schema import DashboardResponse
+from app.schemas.report_schema import ReportRequest
 
+from app.utils.report_generator import (
+    generate_csv,
+    generate_pdf,
+)
 
-# ===========================
-# Invoice CRUD
-# ===========================
+# =====================================================
+# INVOICE CRUD
+# =====================================================
 
 def create_invoice(db: Session, invoice: CreateInvoice):
 
@@ -28,18 +42,33 @@ def create_invoice(db: Session, invoice: CreateInvoice):
 
     new_invoice = Invoice(**invoice.model_dump())
 
-    db.add(new_invoice)
-    db.commit()
-    db.refresh(new_invoice)
+    try:
 
-    return new_invoice
+        db.add(new_invoice)
+        db.commit()
+        db.refresh(new_invoice)
+
+        return new_invoice
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while creating invoice."
+        )
 
 
 def get_all_invoices(db: Session):
+
     return db.query(Invoice).all()
 
 
-def get_invoice_by_id(db: Session, invoice_id: int):
+def get_invoice_by_id(
+    db: Session,
+    invoice_id: int,
+):
 
     invoice = db.query(Invoice).filter(
         Invoice.id == invoice_id
@@ -75,10 +104,21 @@ def update_invoice(
     ).items():
         setattr(invoice, key, value)
 
-    db.commit()
-    db.refresh(invoice)
+    try:
 
-    return invoice
+        db.commit()
+        db.refresh(invoice)
+
+        return invoice
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to update invoice."
+        )
 
 
 def delete_invoice(
@@ -96,32 +136,65 @@ def delete_invoice(
             detail="Invoice not found"
         )
 
-    db.delete(invoice)
-    db.commit()
+    try:
 
-    return {"message": "Invoice deleted successfully"}
+        db.delete(invoice)
+        db.commit()
+
+        return {
+            "message": "Invoice deleted successfully"
+        }
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to delete invoice."
+        )
+        # =====================================================
+# EXPENSE CRUD
+# =====================================================
+
+def create_expense(
+    db: Session,
+    expense: CreateExpense,
+):
+
+    new_expense = Expense(
+        **expense.model_dump()
+    )
+
+    try:
+
+        db.add(new_expense)
+        db.commit()
+        db.refresh(new_expense)
+
+        return new_expense
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while creating expense."
+        )
 
 
-# ===========================
-# Expense CRUD
-# ===========================
+def get_all_expenses(
+    db: Session,
+):
 
-def create_expense(db: Session, expense: CreateExpense):
-
-    new_expense = Expense(**expense.model_dump())
-
-    db.add(new_expense)
-    db.commit()
-    db.refresh(new_expense)
-
-    return new_expense
-
-
-def get_all_expenses(db: Session):
     return db.query(Expense).all()
 
 
-def get_expense_by_id(db: Session, expense_id: int):
+def get_expense_by_id(
+    db: Session,
+    expense_id: int,
+):
 
     expense = db.query(Expense).filter(
         Expense.id == expense_id
@@ -157,10 +230,21 @@ def update_expense(
     ).items():
         setattr(expense, key, value)
 
-    db.commit()
-    db.refresh(expense)
+    try:
 
-    return expense
+        db.commit()
+        db.refresh(expense)
+
+        return expense
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to update expense."
+        )
 
 
 def delete_expense(
@@ -178,48 +262,256 @@ def delete_expense(
             detail="Expense not found"
         )
 
-    db.delete(expense)
-    db.commit()
+    try:
 
-    return {"message": "Expense deleted successfully"}
+        db.delete(expense)
+        db.commit()
 
+        return {
+            "message": "Expense deleted successfully"
+        }
 
-# ===========================
-# Dashboard
-# ===========================
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to delete expense."
+        )
+        # =====================================================
+# DASHBOARD SUMMARY
+# =====================================================
 
 def get_dashboard_summary(db: Session):
 
-    total_revenue = db.query(
-        func.sum(Invoice.total_amount)
-    ).scalar() or 0
+    try:
 
-    total_expenses = db.query(
-        func.sum(Expense.amount)
-    ).scalar() or 0
+        # Total Revenue
+        total_revenue = db.query(
+            func.sum(Invoice.total_amount)
+        ).scalar() or 0
 
-    total_profit = total_revenue - total_expenses
+        # Total Expenses
+        total_expenses = db.query(
+            func.sum(Expense.amount)
+        ).scalar() or 0
 
-    total_invoices = db.query(Invoice).count()
+        # Total Profit
+        total_profit = total_revenue - total_expenses
 
-    paid_invoices = db.query(Invoice).filter(
-        Invoice.status == "Paid"
-    ).count()
+        # Total Invoice Count
+        total_invoices = db.query(
+            func.count(Invoice.id)
+        ).scalar() or 0
 
-    pending_invoices = db.query(Invoice).filter(
-        Invoice.status == "Pending"
-    ).count()
+        # Paid Invoice Count
+        paid_invoices = db.query(
+            func.count(Invoice.id)
+        ).filter(
+            Invoice.status == "Paid"
+        ).scalar() or 0
 
-    expense_count = db.query(Expense).count()
+        # Pending Invoice Count
+        pending_invoices = db.query(
+            func.count(Invoice.id)
+        ).filter(
+            Invoice.status == "Pending"
+        ).scalar() or 0
 
-    return DashboardResponse(
-        total_revenue=float(total_revenue),
-        total_expenses=float(total_expenses),
-        total_profit=float(total_profit),
-        total_invoices=total_invoices,
-        paid_invoices=paid_invoices,
-        pending_invoices=pending_invoices,
-        expense_count=expense_count,
-        monthly_revenue=float(total_revenue),
-        monthly_expenses=float(total_expenses),
-    )
+        # Expense Count
+        expense_count = db.query(
+            func.count(Expense.id)
+        ).scalar() or 0
+
+        # Monthly Summary
+        monthly_revenue = total_revenue
+        monthly_expenses = total_expenses
+
+        return DashboardResponse(
+            total_revenue=float(total_revenue),
+            total_expenses=float(total_expenses),
+            total_profit=float(total_profit),
+            total_invoices=total_invoices,
+            paid_invoices=paid_invoices,
+            pending_invoices=pending_invoices,
+            expense_count=expense_count,
+            monthly_revenue=float(monthly_revenue),
+            monthly_expenses=float(monthly_expenses),
+        )
+
+    except SQLAlchemyError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to load dashboard summary."
+        )
+        # =====================================================
+# REPORT GENERATION
+# =====================================================
+
+def generate_invoice_report(
+    db: Session,
+    report: ReportRequest,
+):
+
+    try:
+
+        invoices = db.query(Invoice).filter(
+            Invoice.issue_date >= report.start_date,
+            Invoice.issue_date <= report.end_date,
+        ).all()
+
+        if report.report_type.lower() == "csv":
+            return generate_csv(
+                invoices,
+                "invoice_report"
+            )
+
+        elif report.report_type.lower() == "pdf":
+            return generate_pdf(
+                invoices,
+                "invoice_report"
+            )
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report type. Use csv or pdf."
+        )
+
+    except SQLAlchemyError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate invoice report."
+        )
+
+
+def generate_expense_report(
+    db: Session,
+    report: ReportRequest,
+):
+
+    try:
+
+        expenses = db.query(Expense).filter(
+            Expense.expense_date >= report.start_date,
+            Expense.expense_date <= report.end_date,
+        ).all()
+
+        if report.report_type.lower() == "csv":
+            return generate_csv(
+                expenses,
+                "expense_report"
+            )
+
+        elif report.report_type.lower() == "pdf":
+            return generate_pdf(
+                expenses,
+                "expense_report"
+            )
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report type. Use csv or pdf."
+        )
+
+    except SQLAlchemyError:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate expense report."
+        )
+
+
+def generate_dashboard_report(
+    db: Session,
+    report: ReportRequest,
+):
+
+    try:
+
+        dashboard = get_dashboard_summary(db)
+
+        data = [
+            {
+                "total_revenue": dashboard.total_revenue,
+                "total_expenses": dashboard.total_expenses,
+                "total_profit": dashboard.total_profit,
+                "total_invoices": dashboard.total_invoices,
+                "paid_invoices": dashboard.paid_invoices,
+                "pending_invoices": dashboard.pending_invoices,
+                "expense_count": dashboard.expense_count,
+                "monthly_revenue": dashboard.monthly_revenue,
+                "monthly_expenses": dashboard.monthly_expenses,
+            }
+        ]
+
+        if report.report_type.lower() == "csv":
+            return generate_csv(
+                data,
+                "dashboard_report"
+            )
+
+        elif report.report_type.lower() == "pdf":
+            return generate_pdf(
+                data,
+                "dashboard_report"
+            )
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid report type. Use csv or pdf."
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate dashboard report."
+        )
+        # =====================================================
+# FINANCE AI ASSISTANT
+# =====================================================
+
+import google.generativeai as genai
+
+from app.core.config import settings
+from app.prompts.finance_prompt import FINANCE_PROMPT
+
+
+# Configure Gemini
+genai.configure(
+    api_key=settings.GEMINI_API_KEY
+)
+
+# Load Gemini Model
+model = genai.GenerativeModel(
+    "gemini-1.5-flash"
+)
+
+
+def ask_finance_ai(message: str):
+
+    prompt = f"""
+{FINANCE_PROMPT}
+
+User Question:
+{message}
+"""
+
+    try:
+
+        response = model.generate_content(prompt)
+
+        if response and hasattr(response, "text"):
+            return response.text
+
+        return "No response generated."
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is currently unavailable."
+        )

@@ -1,0 +1,346 @@
+/* Background */
+body{
+    margin:0;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:linear-gradient(135deg,#eef2ff,#dbeafe,#f8fafc);
+}
+
+/* Main Container */
+.invoice-container{
+    padding:35px;
+}
+
+/* Header */
+.invoice-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.invoice-header h1{
+    color:#1e3a8a;
+    font-size:34px;
+    font-weight:bold;
+}
+
+/* Add Button */
+.add-btn{
+    background:linear-gradient(45deg,#6366f1,#2563eb);
+    color:white;
+    border:none;
+    padding:13px 25px;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    transition:.3s;
+    box-shadow:0 10px 20px rgba(37,99,235,.3);
+}
+
+.add-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* Filters */
+.filter-box{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.filter-box input,
+.filter-box select{
+    padding:12px;
+    border:none;
+    border-radius:30px;
+    width:230px;
+    background:white;
+    box-shadow:0 5px 12px rgba(0,0,0,.08);
+    font-size:15px;
+    outline:none;
+}
+
+/* Card */
+.table-card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:linear-gradient(90deg,#2563eb,#4f46e5);
+    color:white;
+}
+
+th{
+    padding:18px;
+    text-align:center;
+    color:black;
+}
+
+td{
+    padding:16px;
+    text-align:center;
+}
+
+tbody tr{
+    transition:.3s;
+}
+
+tbody tr:nth-child(even){
+    background:#f8fafc;
+}
+
+tbody tr:hover{
+    background:#eff6ff;
+}
+
+/* Status */
+.status-paid{
+    background:#22c55e;
+    color:white;
+    padding:6px 15px;
+    border-radius:20px;
+}
+
+.status-pending{
+    background:#f59e0b;
+    color:white;
+    padding:6px 15px;
+    border-radius:20px;
+}
+
+.status-cancelled{
+    background:#ef4444;
+    color:white;
+    padding:6px 15px;
+    border-radius:20px;
+}
+
+/* Buttons */
+.edit-btn{
+    background:#0ea5e9;
+    color:white;
+    border:none;
+    padding:8px 18px;
+    border-radius:20px;
+    cursor:pointer;
+    margin-right:8px;
+}
+
+.edit-btn:hover{
+    background:#0284c7;
+}
+
+.delete-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:8px 18px;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    background:#dc2626;
+}
+
+/* Alerts */
+.success-message{
+    background:#dcfce7;
+    color:#166534;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.error-message{
+    background:#fee2e2;
+    color:#991b1b;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+/* Loading */
+.loading{
+    text-align:center;
+    font-size:22px;
+    color:#2563eb;
+    margin:50px;
+}
+.error {
+    color: red;
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+input,
+select,
+textarea {
+    margin-bottom: 10px;
+}
+/* ========================================= */
+/* RESPONSIVE DESIGN */
+/* ========================================= */
+
+/* Table Responsive */
+.table-container{
+    width:100%;
+    overflow-x:auto;
+}
+
+/* Form Responsive */
+.form-container{
+    width:100%;
+    max-width:700px;
+    margin:auto;
+}
+
+/* Button Group */
+.button-group{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.button-group button{
+    flex:1;
+    min-width:120px;
+}
+
+/* Make all form controls responsive */
+input,
+select,
+textarea{
+    width:100%;
+    box-sizing:border-box;
+}
+
+/* Empty State */
+.empty-state{
+    text-align:center;
+    color:#6b7280;
+    font-size:18px;
+    padding:30px;
+}
+
+/* Tablet */
+@media screen and (max-width:768px){
+
+    .invoice-container{
+        padding:20px;
+    }
+
+    .invoice-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+    }
+
+    .invoice-header h1{
+        font-size:28px;
+    }
+
+    .filter-box{
+        flex-direction:column;
+    }
+
+    .filter-box input,
+    .filter-box select{
+        width:100%;
+    }
+
+    .table-card{
+        overflow-x:auto;
+    }
+
+    table{
+        min-width:900px;
+    }
+
+    th,
+    td{
+        padding:12px;
+        font-size:14px;
+    }
+
+    .add-btn{
+        width:100%;
+    }
+
+    .edit-btn,
+    .delete-btn{
+        width:100%;
+        margin-bottom:8px;
+    }
+
+}
+
+/* Mobile */
+@media screen and (max-width:480px){
+
+    .invoice-container{
+        padding:15px;
+    }
+
+    .invoice-header h1{
+        font-size:22px;
+        text-align:center;
+    }
+
+    .invoice-header{
+        align-items:center;
+    }
+
+    .filter-box{
+        gap:10px;
+    }
+
+    .filter-box input,
+    .filter-box select{
+        width:100%;
+    }
+
+    table{
+        min-width:800px;
+    }
+
+    th,
+    td{
+        font-size:12px;
+        padding:10px;
+    }
+
+    .add-btn{
+        width:100%;
+        font-size:14px;
+    }
+
+    .edit-btn,
+    .delete-btn{
+        width:100%;
+        font-size:13px;
+        margin-bottom:8px;
+    }
+
+    .loading{
+        font-size:18px;
+    }
+
+    .success-message,
+    .error-message{
+        font-size:14px;
+    }
+
+}
