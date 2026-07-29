@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
-
+from app.router.auth import get_current_user
 from app.database.database import get_db
 
 from app.schemas.invoice_schema import (
@@ -150,15 +150,15 @@ def remove_expense(
 @router.get("/dashboard", response_model=DashboardResponse)
 def dashboard_summary(
     db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
 ):
     return get_dashboard_summary(db)
-
 
 # =====================================================
 # Invoice Report
 # =====================================================
 
-@router.post("/reports/invoice")
+@router.post("/reports/invoices")
 def invoice_report(
     report: ReportRequest,
     db: Session = Depends(get_db),
@@ -176,7 +176,7 @@ def invoice_report(
 # Expense Report
 # =====================================================
 
-@router.post("/reports/expense")
+@router.post("/reports/expenses")
 def expense_report(
     report: ReportRequest,
     db: Session = Depends(get_db),
