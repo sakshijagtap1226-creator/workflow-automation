@@ -1,3 +1,37 @@
+.app-content {
+  min-height: 100vh;
+  margin-left: 260px;
+}
+
+.page-content {
+  min-width: 0;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  padding: 0 24px;
+  background: #1e3a8a;
+  box-sizing: border-box;
+}
+
+.navbar a {
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    margin-left: 0;
+  }
+
+  .navbar {
+    flex-wrap: wrap;
+    padding-block: 12px;
+  }
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

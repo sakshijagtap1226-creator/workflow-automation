@@ -1,90 +1,140 @@
-import { useState } from "react";
-import { askFinanceAI } from "../services/financeApi";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import ChatBox from "../components/ChatBox";
 import ChatInput from "../components/ChatInput";
+import LoadingSpinner from "../../../commom/LoadingSpinner";
+import "../styles/FinanceAI.css";
+import { askFinanceAI } from "../services/financeApi";
 
-import "../components/FinanceAI.css";
+const FinanceAI = () => {
 
-function FinanceAI() {
   const [message, setMessage] = useState("");
 
   const [messages, setMessages] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
+  const [loading, setLoading] = useState(false);
 
-  const handleSend = async () => {
+  const [error, setError] = useState("");
 
-  if (!message.trim()) return;
-  setError("");
+  const chatEndRef = useRef(null);
 
-  // Save user's message
-  const userMessage = {
-    sender: "user",
-    message: message,
-  };
+  useEffect(() => {
 
-  setMessages((prev) => [...prev, userMessage]);
+    chatEndRef.current?.scrollIntoView({
 
-  const currentMessage = message;
+      behavior: "smooth",
 
-  setMessage("");
+    });
 
-  try {
-    setLoading(true);
+  }, [messages]);
 
-    // Call backend
-    const data = await askFinanceAI(currentMessage);
+  const handleSend = useCallback(async () => {
 
-    // Save AI response
-    const aiMessage = {
-      sender: "ai",
-      message: data.response,
+    if (!message.trim()) return;
+
+    const userMessage = {
+
+      sender: "user",
+
+      message,
+
+      time: new Date().toLocaleTimeString(),
+
     };
 
-    setMessages((prev) => [...prev, aiMessage]);
+    setMessages((prev) => [...prev, userMessage]);
 
-  }catch (err) {
+    const currentMessage = message;
 
-    console.error(err);
+    setMessage("");
 
-    if (!navigator.onLine) {
+    setLoading(true);
 
-        setError("Connection lost.");
+    setError("");
 
-    } else {
+    try {
 
-        setError("Unable to contact AI service.");
+      const response = await askFinanceAI(currentMessage);
+
+      const aiMessage = {
+
+        sender: "ai",
+
+        message: response.response,
+
+        time: new Date().toLocaleTimeString(),
+
+      };
+
+      setMessages((prev) => [...prev, aiMessage]);
+
+    } catch (err) {
+
+      console.error(err);
+
+      setError("AI service unavailable.");
+
+    } finally {
+
+      setLoading(false);
 
     }
 
-  }finally {
+  }, [message]);
 
-    setLoading(false);
-  }
-};
   return (
-    <div className="finance-ai">
 
-      <h1>
-        💰 Finance AI Assistant
-      </h1>
+    <div className="finance-ai-container">
 
-      <ChatBox messages={messages} />
-      {error && (
-    <div className="error-message">
-        {error}
+      <div className="finance-ai-card">
+
+        <h1 className="title">
+
+          🤖 Finance AI Assistant
+
+        </h1>
+
+        <div className="chat-window">
+
+          <ChatBox messages={messages} />
+
+          {loading && (
+
+            <LoadingSpinner text="AI is thinking..." />
+
+          )}
+
+          <div ref={chatEndRef}></div>
+
+        </div>
+
+        {error && (
+
+          <div className="error-message">
+
+            {error}
+
+          </div>
+
+        )}
+
+        <ChatInput
+
+          message={message}
+
+          setMessage={setMessage}
+
+          onSend={handleSend}
+
+          loading={loading}
+
+        />
+
+      </div>
+
     </div>
-      )}
 
-      <ChatInput
-    message={message}
-    setMessage={setMessage}
-    onSend={handleSend}
-    loading={loading}
-      />
-    </div>
   );
-}
 
-export default FinanceAI;
+};
+
+export default React.memo(FinanceAI);

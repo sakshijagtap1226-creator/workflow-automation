@@ -32,6 +32,7 @@ app.include_router(auth_router)
 app.include_router(hr_router)
 app.include_router(support_router)
 app.include_router(workflow_router)
+app.include_router(finance_router)
 @app.get("/")
 def root():
     return {"message": "Backend Running Successfully 🚀"}

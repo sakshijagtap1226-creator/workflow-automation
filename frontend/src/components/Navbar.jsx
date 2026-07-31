@@ -2,24 +2,24 @@ import { Link } from "react-router-dom";
 
 function Navbar() {
     return (
-        <nav style={{ padding: "15px", background: "#1e3a8a" }}>
-            <Link to="/dashboard" style={{ color: "white", marginRight: "20px" }}>
+        <nav className="navbar">
+            <Link to="/dashboard">
                 Dashboard
             </Link>
 
-            <Link to="/invoices" style={{ color: "white", marginRight: "20px" }}>
+            <Link to="/invoices">
                 Invoices
             </Link>
 
-            <Link to="/expenses" style={{ color: "white", marginRight: "20px" }}>
+            <Link to="/expenses">
                 Expenses
             </Link>
 
-            <Link to="/reports" style={{ color: "white", marginRight: "20px" }}>
+            <Link to="/reports">
                 Reports
             </Link>
 
-            <Link to="/finance-ai" style={{ color: "white" }}>
+            <Link to="/finance-ai">
                 Finance AI
             </Link>
         </nav>

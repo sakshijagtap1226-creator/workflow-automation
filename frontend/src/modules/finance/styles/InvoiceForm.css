@@ -1,0 +1,226 @@
+/* ==========================================
+   Invoice Form Container
+========================================== */
+
+.invoice-form {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ==========================================
+   Form Heading
+========================================== */
+
+.invoice-form h2 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* ==========================================
+   Input Fields
+========================================== */
+
+.invoice-form input,
+.invoice-form select,
+.invoice-form textarea {
+
+    width: 100%;
+    padding: 12px 15px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    transition: 0.3s;
+
+    box-sizing: border-box;
+
+    background: white;
+}
+
+.invoice-form input:focus,
+.invoice-form select:focus,
+.invoice-form textarea:focus {
+
+    outline: none;
+
+    border-color: #2563eb;
+
+    box-shadow: 0 0 8px rgba(37, 99, 235, 0.25);
+
+}
+
+/* ==========================================
+   Read Only Field
+========================================== */
+
+.invoice-form input[readonly] {
+
+    background: #f3f4f6;
+
+    color: #555;
+
+}
+
+/* ==========================================
+   Textarea
+========================================== */
+
+.invoice-form textarea {
+
+    resize: vertical;
+
+    min-height: 120px;
+
+}
+
+/* ==========================================
+   Error Messages
+========================================== */
+
+.error {
+
+    color: #dc2626;
+
+    font-size: 13px;
+
+    margin-top: -12px;
+
+    margin-bottom: 6px;
+
+    font-weight: 500;
+
+}
+
+/* ==========================================
+   Buttons
+========================================== */
+
+.form-buttons {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 15px;
+
+    margin-top: 15px;
+
+}
+
+/* ==========================================
+   Save Button
+========================================== */
+
+.save-btn {
+
+    background: #2563eb;
+
+    color: white;
+
+    border: none;
+
+    padding: 12px 25px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    transition: 0.3s;
+
+}
+
+.save-btn:hover {
+
+    background: #1d4ed8;
+
+}
+
+/* ==========================================
+   Cancel Button
+========================================== */
+
+.cancel-btn {
+
+    background: #ef4444;
+
+    color: white;
+
+    border: none;
+
+    padding: 12px 25px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    transition: 0.3s;
+
+}
+
+.cancel-btn:hover {
+
+    background: #dc2626;
+
+}
+
+/* ==========================================
+   Labels (Optional)
+========================================== */
+
+.invoice-form label {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #374151;
+
+    margin-bottom: 5px;
+
+}
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media (max-width: 768px) {
+
+    .invoice-form {
+
+        padding: 20px;
+
+    }
+
+    .form-buttons {
+
+        flex-direction: column;
+
+    }
+
+    .form-buttons button {
+
+        width: 100%;
+
+    }
+
+}

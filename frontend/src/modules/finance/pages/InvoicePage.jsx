@@ -1,458 +1,251 @@
-// import React, { useEffect, useState } from "react";
-// import InvoiceTable from "../components/InvoiceTable";
-// import InvoiceForm from "../components/InvoiceForm";
-// import SearchBar from "../components/SearchBar";
-// import StatusFilter from "../components/StatusFilter";
-// import "../styles/InvoicePage.css";
-// import {
-//   getInvoices,
-//   createInvoice,
-// } from "../services/financeApi";
-
-// const [invoices, setInvoices] = useState([]);
-// const [search, setSearch] = useState("");
-// const [status, setStatus] = useState("");
-// const [loading, setLoading] = useState(false);
-// const [error, setError] = useState("");
-// const [success, setSuccess] = useState("");
-// const [showForm, setShowForm] = useState(false);
-// const [selectedInvoice, setSelectedInvoice] = useState(null);
-// const [message, setMessage] = useState("");
-
-//   useEffect(() => {
-//     fetchInvoices();
-//   }, []);
-
-//   // Load invoices
-// const fetchInvoices = async () => {
-//   try {
-//     setLoading(true);
-//     setError("");
-
-//     const data = await getInvoices();
-
-//     setInvoices(data);
-//   } catch (err) {
-//     console.error(err);
-//     setError("Failed to load invoices.");
-//   } finally {
-//     setLoading(false);
-//   }
-// };
-
-//   // Open Add Invoice Form
-//   const handleAddInvoice = () => {
-//     setSelectedInvoice(null);
-//     setShowForm(true);
-//   };
-
-//   // Open Edit Form
-//   const handleEdit = (invoice) => {
-//     setSelectedInvoice(invoice);
-//     setShowForm(true);
-//   };
-
-//   // Delete (will implement later)
-//  const handleDelete = async (id) => {
-//   const confirmDelete = window.confirm(
-//     "Are you sure you want to delete this invoice?"
-//   );
-
-//   if (!confirmDelete) return;
-
-//   try {
-//     setError("");
-
-//     await deleteInvoice(id);
-
-//     setMessage("Invoice deleted successfully.");
-
-//     fetchInvoices();
-
-//     setTimeout(() => {
-//       setMessage("");
-//     }, 3000);
-
-//   } catch (err) {
-//     console.error(err);
-//     setError("Failed to delete invoice.");
-//   }
-// };
-
-//   // Save Invoice
-// const handleSave = async (invoiceData) => {
-//   try {
-//     setError("");
-
-//     if (selectedInvoice) {
-//       await updateInvoice(selectedInvoice.id, invoiceData);
-//       setMessage("Invoice updated successfully.");
-//     } else {
-//       await createInvoice(invoiceData);
-//       setMessage("Invoice created successfully.");
-//     }
-    
-//     setShowForm(false);
-
-//     fetchInvoices();
-
-//     setTimeout(() => {
-//       setMessage("");
-//     }, 3000);
-
-//   } catch (err) {
-//     console.error(err);
-
-//     if (selectedInvoice) {
-//       setError("Failed to update invoice.");
-//     } else {
-//       setError("Failed to save invoice.");
-//     }
-//   }
-// };
-//   // Cancel Form
-//   const handleCancel = () => {
-//     setShowForm(false);
-//   };
-
-//   // Search & Filter
-//   const filteredInvoices = invoices.filter((invoice) => {
-//     const matchesSearch =
-//       invoice.invoice_number
-//         .toLowerCase()
-//         .includes(search.toLowerCase()) ||
-//       invoice.customer_name
-//         .toLowerCase()
-//         .includes(search.toLowerCase());
-
-//     const matchesStatus =
-//       status === "" || invoice.status === status;
-
-//     return matchesSearch && matchesStatus;
-//   });
-//   if (loading) {
-//     return <h3>Loading invoices...</h3>;
-// }
-
-//   return (
-    
-//       <div className="container">
-//         <h1 className="title">Invoice Management</h1>
-
-//       {message && (
-//         <div
-//           style={{
-//             backgroundColor: "#d4edda",
-//             color: "#155724",
-//             padding: "12px",
-//             marginBottom: "20px",
-//             borderRadius: "5px",
-//           }}
-//         >
-//           {message}
-//         </div>
-//       )}
-
-//       <button
-//         onClick={handleAddInvoice}
-//         style={{
-//           padding: "10px 20px",
-//           marginBottom: "20px",
-//           cursor: "pointer",
-//         }}
-//       >
-//         Add Invoice
-//       </button>
-
-//       {showForm && (
-//         <InvoiceForm
-//           initialData={selectedInvoice}
-//           onSave={handleSave}
-//           onCancel={handleCancel}
-//         />
-//       )}
-// <div
-//   style={{
-//     display: "flex",
-//     gap: "20px",
-//     marginTop: "20px",
-//     marginBottom: "20px",
-//   }}
-// >
-//   <SearchBar
-//     search={search}
-//     setSearch={setSearch}
-//   />
-
-//   <StatusFilter
-//     status={status}
-//     setStatus={setStatus}
-//   />
-// </div>
-
-//       {loading ? (
-//   <h3>Loading invoices...</h3>
-// ) : (
-//   <InvoiceTable
-//     invoices={filteredInvoices}
-//     onEdit={handleEdit}
-//     onDelete={handleDelete}
-//   />
-// )}
-//     </div>
-//   );
-// export default InvoicePage;
-
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import InvoiceTable from "../components/InvoiceTable";
 import InvoiceForm from "../components/InvoiceForm";
 import SearchBar from "../components/SearchBar";
 import StatusFilter from "../components/StatusFilter";
 import "../styles/InvoicePage.css";
 
+import Button from "../../../commom/Button";
+import LoadingSpinner from "../../../commom/LoadingSpinner";
+
 import {
-  getInvoices,
-  createInvoice,
-  updateInvoice,
-  deleteInvoice,
+    getInvoices,
+    createInvoice,
+    updateInvoice,
+    deleteInvoice,
 } from "../services/financeApi";
 
 const InvoicePage = () => {
-  const [invoices, setInvoices] = useState([]);
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+    const [invoices, setInvoices] = useState([]);
+    const [search, setSearch] = useState("");
+    const [status, setStatus] = useState("");
 
-  const [showForm, setShowForm] = useState(false);
-  const [selectedInvoice, setSelectedInvoice] = useState(null);
+    const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchInvoices();
-  }, []);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
 
-  // ===========================
-  // Load Invoices
-  // ===========================
+    const [showForm, setShowForm] = useState(false);
+    const [selectedInvoice, setSelectedInvoice] = useState(null);
 
-  const fetchInvoices = async () => {
-    try {
-      setLoading(true);
+    useEffect(() => {
+        fetchInvoices();
+    }, []);
 
-      const data = await getInvoices();
+    const fetchInvoices = async () => {
 
-      setInvoices(data);
+        try {
 
-      setError("");
-    } catch (err) {
-      console.error(err);
-      setError("Failed to load invoices.");
-    } finally {
-      setLoading(false);
+            setLoading(true);
+            setError("");
+
+            const response = await getInvoices();
+
+            setInvoices(response.data);
+
+        } catch (err) {
+
+            console.error(err);
+            setError("Unable to load invoices.");
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    };
+
+    const handleAddInvoice = useCallback(() => {
+
+        setSelectedInvoice(null);
+        setShowForm(true);
+
+    }, []);
+
+    const handleEdit = useCallback((invoice) => {
+
+        setSelectedInvoice(invoice);
+        setShowForm(true);
+
+    }, []);
+
+    const handleDelete = useCallback(async (id) => {
+
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this invoice?"
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+
+            await deleteInvoice(id);
+
+            setMessage("Invoice deleted successfully.");
+
+            fetchInvoices();
+
+            setTimeout(() => setMessage(""), 3000);
+
+        } catch (err) {
+
+            console.error(err);
+
+            setError("Unable to delete invoice.");
+
+        }
+
+    }, []);
+
+    const handleSave = async (invoiceData) => {
+
+        try {
+
+            if (selectedInvoice) {
+
+                await updateInvoice(
+                    selectedInvoice.id,
+                    invoiceData
+                );
+
+                setMessage("Invoice updated successfully.");
+
+            } else {
+
+                await createInvoice(invoiceData);
+
+                setMessage("Invoice created successfully.");
+
+            }
+
+            setShowForm(false);
+
+            fetchInvoices();
+
+            setTimeout(() => setMessage(""), 3000);
+
+        } catch (err) {
+
+            console.error(err);
+
+            if (selectedInvoice) {
+
+                setError("Unable to update invoice.");
+
+            } else {
+
+                setError("Unable to create invoice.");
+
+            }
+
+        }
+
+    };
+
+    const handleCancel = () => {
+
+        setShowForm(false);
+
+    };
+
+    const filteredInvoices = invoices.filter((invoice) => {
+
+        const matchesSearch =
+            invoice.invoice_number
+                .toLowerCase()
+                .includes(search.toLowerCase()) ||
+
+            invoice.customer_name
+                .toLowerCase()
+                .includes(search.toLowerCase());
+
+        const matchesStatus =
+            status === "" ||
+            invoice.status === status;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    if (loading) {
+
+        return <LoadingSpinner />;
+
     }
-  };
 
-  // ===========================
-  // Add Invoice
-  // ===========================
+    return (
 
-  const handleAddInvoice = () => {
-    setSelectedInvoice(null);
-    setShowForm(true);
-  };
+        <div className="invoice-container">
 
-  // ===========================
-  // Edit Invoice
-  // ===========================
+            <div className="invoice-header">
 
-  const handleEdit = (invoice) => {
-    setSelectedInvoice(invoice);
-    setShowForm(true);
-  };
+                <div>
 
-  // ===========================
-  // Delete Invoice
-  // ===========================
+                    <h1>Invoice Management</h1>
 
-  const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this invoice?"
+                    <p>
+                        Manage all customer invoices efficiently.
+                    </p>
+
+                </div>
+
+                <Button
+                    text="+ Add Invoice"
+                    onClick={handleAddInvoice}
+                />
+
+            </div>
+
+            {message && (
+                <div className="success-message">
+                    {message}
+                </div>
+            )}
+
+            {error && (
+                <div className="error-message">
+                    {error}
+                </div>
+            )}
+
+            {showForm && (
+
+                <InvoiceForm
+                    initialData={selectedInvoice}
+                    onSave={handleSave}
+                    onCancel={handleCancel}
+                />
+
+            )}
+
+            <div className="filter-box">
+
+                <SearchBar
+                    search={search}
+                    setSearch={setSearch}
+                />
+
+                <StatusFilter
+                    status={status}
+                    setStatus={setStatus}
+                />
+
+            </div>
+
+            <div className="table-card">
+
+                <InvoiceTable
+                    invoices={filteredInvoices}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                />
+
+            </div>
+
+        </div>
+
     );
-
-    if (!confirmDelete) return;
-
-    try {
-      await deleteInvoice(id);
-
-      setMessage("Invoice deleted successfully.");
-
-      fetchInvoices();
-
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to delete invoice.");
-    }
-  };
-
-  // ===========================
-  // Save Invoice
-  // ===========================
-
-  const handleSave = async (invoiceData) => {
-    try {
-      if (selectedInvoice) {
-        await updateInvoice(selectedInvoice.id, invoiceData);
-
-        setMessage("Invoice updated successfully.");
-      } else {
-        await createInvoice(invoiceData);
-
-        setMessage("Invoice created successfully.");
-      }
-
-      setShowForm(false);
-
-      fetchInvoices();
-
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-    } catch (err) {
-      console.error(err);
-
-      if (selectedInvoice) {
-        setError("Failed to update invoice.");
-      } else {
-        setError("Failed to create invoice.");
-      }
-    }
-  };
-
-  // ===========================
-  // Cancel Form
-  // ===========================
-
-  const handleCancel = () => {
-    setShowForm(false);
-  };
-
-  // ===========================
-  // Search & Filter
-  // ===========================
-
-  const filteredInvoices = invoices.filter((invoice) => {
-    const matchesSearch =
-      invoice.invoice_number
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
-      invoice.customer_name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-    const matchesStatus =
-      status === "" || invoice.status === status;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  // ===========================
-  // Loading
-  // ===========================
-
-  if (loading) {
-    return <h2 style={{ padding: 20 }}>Loading invoices...</h2>;
-  }
-
-  // ===========================
-  // UI
-  // ===========================
-
-  return (
-    <div className="container">
-
-      <h1 className="title">
-        Invoice Management
-      </h1>
-
-      {message && (
-        <div
-          style={{
-            background: "#d4edda",
-            color: "#155724",
-            padding: "10px",
-            borderRadius: "5px",
-            marginBottom: "20px",
-          }}
-        >
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div
-          style={{
-            background: "#f8d7da",
-            color: "#721c24",
-            padding: "10px",
-            borderRadius: "5px",
-            marginBottom: "20px",
-          }}
-        >
-          {error}
-        </div>
-      )}
-
-      <button
-        onClick={handleAddInvoice}
-        style={{
-          padding: "10px 20px",
-          marginBottom: "20px",
-          cursor: "pointer",
-        }}
-      >
-        Add Invoice
-      </button>
-
-      {showForm && (
-        <InvoiceForm
-          initialData={selectedInvoice}
-          onSave={handleSave}
-          onCancel={handleCancel}
-        />
-      )}
-
-      <div
-        style={{
-          display: "flex",
-          gap: "20px",
-          marginBottom: "20px",
-        }}
-      >
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-        />
-
-        <StatusFilter
-          status={status}
-          setStatus={setStatus}
-        />
-      </div>
-
-      <InvoiceTable
-        invoices={filteredInvoices}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
-
-    </div>
-  );
 };
 
 export default InvoicePage;

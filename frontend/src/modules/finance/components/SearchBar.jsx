@@ -1,20 +1,18 @@
-import React from "react";
+import React, { memo } from "react";
+import "../styles/InvoicePage.css";
 
 const SearchBar = ({ search, setSearch }) => {
   return (
-    <input
-      type="text"
-      placeholder="Search by Invoice Number or Customer Name"
-      value={search}
-      onChange={(e) => setSearch(e.target.value)}
-      style={{
-        width: "320px",
-        padding: "10px",
-        border: "1px solid #ccc",
-        borderRadius: "5px",
-      }}
-    />
+    <div className="search-container">
+      <input
+        type="text"
+        className="search-input"
+        placeholder="🔍 Search Invoice..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </div>
   );
 };
 
-export default SearchBar;
+export default memo(SearchBar);

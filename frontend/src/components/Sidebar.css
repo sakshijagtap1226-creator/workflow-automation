@@ -1,5 +1,5 @@
 .sidebar {
-    width: 240px;
+    width: 260px;
     height: 100vh;
     background: #1e3a8a;
     color: white;
@@ -7,6 +7,8 @@
     position: fixed;
     left: 0;
     top: 0;
+    box-sizing: border-box;
+    z-index: 10;
 }
 
 .sidebar-title {
@@ -34,4 +36,12 @@
 
 .sidebar-menu a:hover {
     background: #2563eb;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
 }

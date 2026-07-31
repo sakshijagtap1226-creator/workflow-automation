@@ -1,0 +1,329 @@
+/* ===============================
+   Finance AI Container
+================================ */
+
+.finance-ai-container{
+    min-height:100vh;
+    background:linear-gradient(135deg,#eef2ff,#dbeafe,#f8fafc);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:30px;
+}
+
+/* ===============================
+   Header
+================================ */
+
+.finance-ai-header{
+    width:100%;
+    max-width:900px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.finance-ai-header h1{
+    color:#1e3a8a;
+    font-size:34px;
+    margin-bottom:8px;
+}
+
+.finance-ai-header p{
+    color:#6b7280;
+    font-size:16px;
+}
+
+/* ===============================
+   Chat Container
+================================ */
+
+.chat-container{
+    width:100%;
+    max-width:900px;
+    height:500px;
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    overflow-y:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    display:flex;
+    flex-direction:column;
+}
+
+/* ===============================
+   Message Layout
+================================ */
+
+.chat-message{
+    display:flex;
+    align-items:flex-end;
+    margin-bottom:18px;
+}
+
+.chat-message.user{
+    justify-content:flex-end;
+}
+
+.chat-message.ai{
+    justify-content:flex-start;
+}
+
+/* ===============================
+   Avatar
+================================ */
+
+.avatar{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:#2563eb;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+    margin:0 10px;
+    flex-shrink:0;
+}
+
+.chat-message.ai .avatar{
+    background:#10b981;
+}
+
+/* ===============================
+   Bubble
+================================ */
+
+.bubble{
+    max-width:70%;
+    padding:14px 18px;
+    border-radius:18px;
+    word-wrap:break-word;
+    position:relative;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.chat-message.user .bubble{
+    background:#2563eb;
+    color:white;
+    border-bottom-right-radius:5px;
+}
+
+.chat-message.ai .bubble{
+    background:#f3f4f6;
+    color:#111827;
+    border-bottom-left-radius:5px;
+}
+
+.bubble p{
+    margin:0;
+    line-height:1.5;
+}
+
+/* ===============================
+   Time
+================================ */
+
+.time{
+    display:block;
+    margin-top:8px;
+    font-size:11px;
+    opacity:0.8;
+}
+
+/* ===============================
+   Typing Animation
+================================ */
+
+.typing{
+    font-style:italic;
+    color:#6b7280;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+
+    0%{
+        opacity:.3;
+    }
+
+    50%{
+        opacity:1;
+    }
+
+    100%{
+        opacity:.3;
+    }
+
+}
+
+/* ===============================
+   Input Area
+================================ */
+
+.input-section{
+    width:100%;
+    max-width:900px;
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+}
+
+.input-section input{
+    flex:1;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #d1d5db;
+    outline:none;
+    font-size:16px;
+}
+
+.input-section input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 8px rgba(37,99,235,.2);
+}
+
+.input-section button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:14px 28px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    transition:.3s;
+}
+
+.input-section button:hover{
+    background:#1d4ed8;
+}
+
+/* ===============================
+   Error Message
+================================ */
+
+.error-message{
+    width:100%;
+    max-width:900px;
+    background:#fee2e2;
+    color:#991b1b;
+    border:1px solid #ef4444;
+    padding:12px;
+    border-radius:10px;
+    margin-top:15px;
+    text-align:center;
+    font-weight:600;
+}
+
+/* ===============================
+   Responsive
+================================ */
+
+@media(max-width:768px){
+
+    .finance-ai-container{
+        padding:15px;
+    }
+
+    .finance-ai-header h1{
+        font-size:28px;
+    }
+
+    .chat-container{
+        height:420px;
+    }
+
+    .bubble{
+        max-width:85%;
+    }
+
+    .input-section{
+        flex-direction:column;
+    }
+
+    .input-section button{
+        width:100%;
+    }
+
+}
+/* ==========================
+Chat Messages
+========================== */
+
+.chat-messages{
+
+display:flex;
+
+flex-direction:column;
+
+gap:15px;
+
+}
+
+.user-message,
+.ai-message{
+
+display:flex;
+
+align-items:flex-start;
+
+gap:10px;
+
+}
+
+.user-message{
+
+justify-content:flex-end;
+
+}
+
+.avatar{
+
+font-size:28px;
+
+}
+
+.message-content{
+
+max-width:70%;
+
+}
+
+.message-text{
+
+padding:12px 18px;
+
+border-radius:15px;
+
+font-size:15px;
+
+line-height:1.5;
+
+}
+
+.user-message .message-text{
+
+background:#0f4c81;
+
+color:white;
+
+}
+
+.ai-message .message-text{
+
+background:#f0f0f0;
+
+color:#333;
+
+}
+
+.message-time{
+
+font-size:11px;
+
+color:gray;
+
+margin-top:4px;
+
+}

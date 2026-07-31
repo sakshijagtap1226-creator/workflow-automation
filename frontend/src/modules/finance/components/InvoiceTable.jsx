@@ -1,4 +1,5 @@
 import React from "react";
+import Table from "../../../commom/Table";
 
 const InvoiceTable = ({ invoices, onEdit, onDelete }) => {
   return (
@@ -34,18 +35,29 @@ const InvoiceTable = ({ invoices, onEdit, onDelete }) => {
 
               <td style={styles.cell}>{invoice.due_date}</td>
 
-              <td style={styles.cell}>{invoice.status}</td>
-
+<td style={styles.cell}>
+    <span
+        className={
+            invoice.status === "Paid"
+                ? "status-paid"
+                : invoice.status === "Pending"
+                ? "status-pending"
+                : "status-cancelled"
+        }
+    >
+        {invoice.status}
+    </span>
+</td>
               <td style={styles.cell}>
                 <button
-                  style={styles.editButton}
+                  className="edit-btn"
                   onClick={() => onEdit(invoice)}
                 >
                   Edit
                 </button>
 
                 <button
-                  style={styles.deleteButton}
+                className="delete-btn"
                   onClick={() => onDelete(invoice.id)}
                 >
                   Delete

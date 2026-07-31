@@ -1,26 +1,71 @@
-import MessageBubble from "./MessageBubble";
-import "./FinanceAI.css";
+import React, { memo } from "react";
+import "../styles/FinanceAI.css";
 
-function ChatBox({ messages }) {
-  return (
-    <div className="chat-box">
+const ChatBox = ({ messages }) => {
 
-      {messages.length === 0 ? (
-        <div className="empty-chat">
-          Start chatting with Finance AI...
+    if (!messages.length) {
+
+        return (
+
+            <div className="placeholder">
+
+                🤖 Hello!
+                <br /><br />
+                Ask me anything about your finance data.
+
+            </div>
+
+        );
+
+    }
+
+    return (
+
+        <div className="chat-messages">
+
+            {messages.map((msg, index) => (
+
+                <div
+                    key={index}
+                    className={
+                        msg.sender === "user"
+                            ? "user-message"
+                            : "ai-message"
+                    }
+                >
+
+                    <div className="avatar">
+
+                        {msg.sender === "user"
+                            ? "👤"
+                            : "🤖"}
+
+                    </div>
+
+                    <div className="message-content">
+
+                        <div className="message-text">
+
+                            {msg.message}
+
+                        </div>
+
+                        <div className="message-time">
+
+                            {msg.time}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            ))}
+
         </div>
-      ) : (
-        messages.map((msg, index) => (
-          <MessageBubble
-            key={index}
-            sender={msg.sender}
-            message={msg.message}
-          />
-        ))
-      )}
 
-    </div>
-  );
-}
+    );
 
-export default ChatBox;
+};
+
+export default memo(ChatBox);
